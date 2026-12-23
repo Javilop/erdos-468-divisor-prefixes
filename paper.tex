@@ -1,0 +1,709 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{15334B}
+\definecolor{teal}{HTML}{006862}
+\usepackage[pdfencoding=auto,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\hypersetup{pdftitle={New divisor prefixes by adaptive denominator ranges},pdfauthor={Javi Lopez}}
+\newcommand{\repo}{https://github.com/Javilop/erdos-468-divisor-prefixes}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{teal}ERD\H OS\enspace 468\quad / \quad NUMBER THEORY}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}New divisor prefixes}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Javi Lopez\qquad\href{\repo}{\color{teal}Paper, source and checks on GitHub}}
+\fancyfoot[R]{\footnotesize\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{cor}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\dif}{\mathbin{\backslash}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\one}{\mathbf{1}}
+\newtheorem{prop}{Proposition}
+\setlength{\emergencystretch}{1.2em}
+\allowdisplaybreaks[1]
+\linespread{1.04}\setlength{\parskip}{2pt plus 1pt}
+\newcommand{\eu}{\mathcal E}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\vg}{\mathcal G}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} New divisor prefixes by adaptive\\[4pt]
+denominator ranges\par}
+\medskip
+{\large Javi Lopez}\qquad 23 December 2026\\[3pt]
+{\small\href{\repo}{\nolinkurl{github.com/Javilop/erdos-468-divisor-prefixes}}}
+\end{center}
+
+\begin{abstract}
+List the divisors of \(n\) greater than one in increasing order.
+Call a nonempty initial sum new if it first occurs at \(n\). For every large \(t\), we find at least
+\(t\exp(-C\sqrt{\log t\log\log t})\) integers in \([t/2,t]\)
+with at least \(c\sqrt{\log t}/(\log\log t)^{e^\gamma-1/2}\)
+such sums. We extend Zhang's two-prime argument. Choosing some prime
+factors at random prevents a smaller integer from giving the same
+sums in the diagonal case. Elsewhere we vary the prime threshold
+with the last denominator removed by the competing prefix.
+\end{abstract}
+
+\section{Result and the two changes}
+
+For \(1<d_1<\cdots<d_s=n\) the nonunit divisors of \(n\), put
+\[
+ D_n=\{d_1+\cdots+d_i:1\le i\le s\},\qquad
+ a(n)=\#\Big(D_n\mathbin{\backslash}\bigcup_{m<n}D_m\Big)
+\]
+with \(D_1=\varnothing\). This is the first question of
+Erd\H{o}s problem 468~\cite{eg}. Put \(\eu=e^\gamma\) with
+\(\gamma\) Euler's constant. All logarithms are natural.
+
+\begin{theorem}\label{main}
+There are absolute \(c,C>0\) such that, for every sufficiently
+large real \(t\),
+\[
+ \#\left\{n\in[t/2,t]\cap\mathbb N:
+ a(n)\ge c\,\frac{\sqrt{\log t}}{(\log\log t)^{\eu-1/2}}\right\}
+ \ge t\exp\left(-C\sqrt{\log t\log\log t}\right).
+\]
+\end{theorem}
+
+This is a lower bound for large values. It does not determine the
+maximal order of \(a(n)\). For context, vinnor~\cite{vin} gave a
+quantitative unboundedness result. Zhang~\cite[Theorem 1]{zhang}
+obtained a lower bound of order \((\log t\log\log t)^{1/6}\)
+with the same form of witness count.
+
+We use Zhang's fixed factor \(B\), in modified form, and two varying
+primes \(r,P\). A sum at \(BrP\) must survive all earlier integers,
+even ones with unrelated divisors. We retain Zhang's weighted
+collision count and its split into five cases, adding a congruence count when
+forced primes do not divide the fixed factor. We include the details
+since the cutoffs, the size of the fixed factor and the allowed
+denominators change together.
+
+The first change is to omit selected prime powers from \(B\). The
+numerators of the resulting reciprocal sums avoid certain prime powers,
+and their common factors with \(\sigma(B)\) are small. The second
+change exploits the order of the divisors at a competing integer
+\(m\). A later cut at \(m\) allows many possible reciprocal sums,
+but forces more primes into \(m\). An earlier cut requires fewer
+primes, yet costs less to enumerate. We match these costs separately
+in each range.
+
+
+\section{The choice of the fixed factor}
+
+We write \(\sigma\) for the sum of all positive divisors, \(\tau\)
+for their number, and \(\omega\) for the number of distinct prime
+factors. Put \(H_j=\sum_{i\le j}1/i\). Let \(y\) be a large integer and set
+\[
+ L=\log y,\qquad D=yL,\qquad u=y^{1/10},\qquad
+ K=\left\lfloor\kappa D/L^{\eu}\right\rfloor .
+\]
+The constant \(\kappa>0\) will be chosen sufficiently small. In
+particular \(y^{4/5}<K<y\) eventually. Until its choice all implied
+constants below are absolute, uniformly over \(K\) in this range.
+
+Choose a prime \(L<d\le2L\). Take all primes up to \(y\) except those
+congruent to \(1\bmod d\) above \(u\). Form \(B^+\) from these primes,
+with exponent \(d^2-1\) at primes up to 11 and \(d-1\) elsewhere.
+Set \(S^+=\sigma(B^+)\). Independently retain or discard the full power
+of each of the selected primes \(s\) in \((3K/5,7K/10]\), with
+probabilities \(1/2,1/2\). Keep all other powers in \(B^+\).
+Write \(\mathcal B\) for the set of primes subject to this choice,
+\(\epsilon_s\) for the indicator of retention and \(B\) for the product
+after the choices. Put
+\[
+ S=\sigma(B),\qquad R=S/B,\qquad
+ W(x)=\prod_{p\le x}(1-1/p)^{-1},\qquad
+ W_B=\prod_{p\mid B}(1-1/p)^{-1},
+\]
+where \(p\) ranges over primes.
+
+Every prime divisor of \(S^+\) is \(d\) or is \(1\bmod d\).
+Indeed if it divides \(\sigma(p^{d^a-1})\) and \(p\) is not one
+modulo that divisor, then the order of \(p\) is a nontrivial power
+of \(d\). Otherwise the divisor divides \(d^a\). Thus \(S\mid S^+\)
+is odd, and no prime above \(u\) belonging to \(B^+\) divides \(S^+\).
+Fix an absolute \(C_0\ge1\) so large that
+\(\log S^+\le C_0 D\), possible by the prime number theorem and
+\(S^+\le B^+(1+\log B^+)\).
+
+We use \(W(x)=\eu\log x+O(1)\) from Mertens' theorem~\cite{mertens}.
+For \(u/2\le x\le D\) the Brun--Titchmarsh inequality~\cite[Theorem 2]{mv}
+gives \(O(x/L^2)\) primes \(1\bmod d\) in \((x,2x]\).
+Their total reciprocal sum over \((u,D]\) is \(O(1/L)\) by a dyadic
+partition. Also \(\#\mathcal B\asymp K/L\) by the prime number theorem,
+so the discarded primes contribute \(O(1/L)\) as well.
+Hence, uniformly in the choices,
+\begin{equation}\label{base}
+ W_B/R=1+O(y^{-2}),\qquad R=\eu L+O(1).
+\end{equation}
+For the first estimate, the loss from the finite exponents is at most
+\(\sum_{p\le11}p^{-d^2}+\sum_{n\ge13}n^{-d}\ll y^{-2}\).
+These exponents also suffice for every integer up to \(y\) supported
+on the selected primes.
+
+Use the indices \(4K/5<j\le9K/10\) for which both \(j,j+1\)
+divide \(B^+\). There are \(\gg K\) such indices. A missing prime
+in the excluded progression rules out \(O(1+K/p)\) indices, at most
+\(O(K/L)\) altogether. No prime in \(\mathcal B\) divides either
+integer. For all these indices, put
+\[
+ U_j=\sum_{\substack{i\mid B\\i\le j}}\frac1i
+     =c_j+\sum_{s\in\mathcal B}\frac{\epsilon_s}{s},
+ \qquad J_j=B U_j\in\mathbb Z .
+\]
+The term \(c_j\) is fixed since \(2s>j\). In particular
+\(H_{\floor u}\le U_j\le H_K\), and \(j+1\mid B\).
+
+\begin{lemma}\label{select}
+There is a choice of \(B\) for which \(\gg K\) of these indices satisfy
+\begin{align}
+ \log\gcd(S,J_j)&\ll uL^2,\label{goodgcd}\\
+ v_q(U_j)&<1 \quad(q\in\mathcal B,\ q\nmid B,\ \text{or } y<q\le D),
+ \label{goodone}\\
+ v_q(U_j)&<2 \quad(u<q\le y^3,\ q\nmid B^+).
+ \label{goodtwo}
+\end{align}
+Here \(q\) ranges over primes and \(v_q\) denotes the valuation
+normalized by \(v_q(q)=1\).
+\end{lemma}
+
+\begin{proof}
+Fix an index. Consider \(M=q^a\le y^8\), \(a\ge1\), where \(q\)
+is outside \(\mathcal B\) or has been conditioned to be discarded.
+In the latter case remove its bit. If \(c_j\) has negative valuation,
+the event \(v_q(U_j)\ge a\) is impossible. Otherwise \(U_j\) has a
+well-defined residue modulo \(M\).
+
+At frequency \(0<h<M\), the Fourier coefficient has modulus
+\(\prod_s|\cos(\pi h s^{-1}/M)|\) over the remaining bits, with
+\(s^{-1}\) taken modulo \(M\). Only \(O(K/L^2)\) factors can have
+a centered representative \(a_s\) of \(hs^{-1}\) with
+\(|a_s|<M/L^2\). Indeed
+\[
+ a_s s=h+mM,\qquad |m|\le 1+K/L^2.
+\]
+Each of these nonzero integers of size \(O(Ky^8)\) has at most
+a bounded number of prime divisors exceeding \(3K/5\). For the
+other factors use \(|\cos(\pi x)|\le \exp(-2x^2)\) on
+\([-1/2,1/2]\). Thus Fourier inversion gives, for some absolute \(c_0>0\),
+\begin{equation}\label{bits}
+ \pr(v_q(U_j)\ge a)\le q^{-a}+\exp(-c_0K/L^5).
+\end{equation}
+This holds without any coprimality assumption on the frequency.
+Summing the bounds for \eqref{goodone} and \eqref{goodtwo} costs
+\(o(1)\). Indeed the sums of \(1/q\) on \(\mathcal B\) and on
+\((y,D]\) are \(O(1/L)\) and \(O((\log L)/L)\), respectively,
+and \(\sum_{q>u}q^{-2}=o(1)\).
+
+For \(q^a>y^8\) with \(q\notin\mathcal B\), two distinct bit strings
+giving \(v_q(U_j)\ge a\) must differ in at least five positions.
+Otherwise clearing the at most four denominators in their difference
+gives a nonzero integer of size at most \(4K^3\) divisible by \(q^a\).
+It is nonzero by reduction modulo any one of these denominators.
+Hamming balls of radius two about the strings are disjoint, giving
+probability \(O((L/K)^2)\).
+
+The fixed multiple \(S^+\) avoids any independence assumption between
+\(S\) and \(U_j\). None of its prime divisors belongs to \(\mathcal B\).
+Consequently
+\[
+ \E\sum_{\substack{q^a\mid S^+\\a\ge1}}\log q\,
+  \one_{v_q(U_j)\ge a}
+ \le \sum_{q\le y^8}\frac{\log q}{q-1}
+ +O\left(D\big(e^{-c_0 K/L^5}+(L/K)^2\big)\right)\ll L,
+\]
+where \(q\) runs over primes. This sum inside the expectation,
+plus \(\log\gcd(S^+,B)\), bounds \(\log\gcd(S,J_j)\).
+The latter gcd with \(B\) has logarithm \(O(uL^2)\) since only primes
+at most \(u\) can be common. Markov's inequality at \(L^2\) now
+gives \eqref{goodgcd} with probability \(1-o(1)\).
+The expected number of failing indices is \(o(K)\).
+\end{proof}
+
+Fix such a \(B\) and retain only indices passing the three tests.
+We call these indices good.
+
+\section{Targets and exceptional integers}
+
+We use the following scales from Zhang~\cite[Section 3]{zhang}, with
+\(D\) in the role of the scale of the log of the fixed factor.
+\begin{equation}\label{sizes}
+ Z=\ceil{e^{4C_0 D}},\quad Y=e^{16 C_0 D},\quad N=4BZX,\quad
+ 10^3\le\frac{\log X\log D}{C_0^2D^2}\le10^4 .
+\end{equation}
+Let \(r,P\) run over primes in \((\sqrt2 Z,2Z]\) and
+\((\sqrt2 X,2X]\), respectively. Thus \(n=BrP\in(N/2,N]\).
+
+Shift each sum by adding the divisor 1. This preserves first
+occurrence. For each good \(j\) remove from the full sum the
+divisors \(n/i\) with \(i\mid n,\ i\le j\). The remaining sum ends
+at \(n/(j+1)>1\), so these are distinct shifted prefixes. Write
+\[
+ J=J_j,\quad a_0=S-J,\quad \alpha=a_0r+S,\quad
+ T_j=\sigma(n)-nU_j=S(r+1)+\alpha P .
+\]
+From \eqref{base} and the bounds on \(U_j\) we have
+\begin{equation}\label{lower}
+ \lambda=J/a_0\asymp1,\quad
+ BZ<\alpha\le 3SZ<Y,\qquad T_j/n\ge\eu L-\log K-O(1).
+\end{equation}
+
+\begin{lemma}\label{typical}
+After discarding \(o(Z/\log Z)\) choices of \(r\), for all good
+indices simultaneously,
+\[
+ \log\max\left(\tau(\alpha),\,
+     \prod_{\substack{p\mid\alpha\\p\le D}}p,\,
+     \gcd(\alpha,J)\right)\ll uL^2 .
+\]
+Moreover \(\log\tau(\alpha/\delta)\le u\) for
+\(\delta=\gcd(S,J)\).
+\end{lemma}
+
+\begin{proof}
+The form \((a_0r+S)/\delta\) is primitive. Divisibility by any
+integer \(l\) gives at most one class of \(r\bmod l\).
+Pair divisors around the square root to bound the sum of its divisor
+counts over all integers in \([Z,2Z]\) by
+\[
+ 2\sum_{l\le\sqrt{3SZ}}(Z/l+1)\ll ZD ,
+\]
+using \(\sqrt{3SZ}<Z\). Excluding counts larger than \(e^u\)
+over all \(j\) has the claimed cost. Now
+\(\omega(\alpha/\delta)\le u/\log 2\), and \eqref{goodgcd}
+handles the factor \(\delta\) in the first two bounds.
+
+For the last bound,
+\(\gcd(\alpha,J)=\gcd(S(r+1),J)\le\delta\gcd(r+1,J)\).
+For \(\eta=1/25\),
+\[
+ \sum_{\substack{l\mid J\\l>e^u}}\frac1l
+ \le e^{-\eta u}\prod_{p\mid J}(1-p^{\eta-1})^{-1}
+ \le\exp(-\eta u+O(D^\eta)).
+\]
+Indeed \(\omega(J)\ll D\), and summing the decreasing powers over
+the first \(O(D)\) integers suffices. Each divisor \(l\) is less
+than \(Z\), so \(l\mid r+1\) costs \(O(Z/l)\) choices. Summing
+over the indices again gives \(o(Z/\log Z)\).
+\end{proof}
+
+We now restrict \(r\) as in Lemma~\ref{typical}. A collision means
+that \(T_j\) is a shifted prefix at some \(m<n\). The following
+estimate is Zhang's exceptional-set argument at scale \(D\).
+Write \(P^+(m)\) for the largest prime factor of \(m>1\), and
+\(V(m)=\sum_{p\mid m,\,p>D}1/p\).
+
+\begin{lemma}\label{exc}
+For each \(r\), uniformly, at most \(o(X/\log X)\) primes \(P\)
+have a collision for any good \(j\) with an \(m\) satisfying
+\[
+ V(m)>40C_0/\log D,\quad\text{or}\quad P^+(m)\le Y,\quad
+ \text{or}\quad q^2\mid m\text{ for some prime }q>Y .
+\]
+\end{lemma}
+
+\begin{proof}
+Put \(b_0=D\log D/2\). Expanding the product in the sum gives
+\[
+ \sum_{m\le N}\exp(b_0 V(m))
+ \le N\prod_{D<p\le N}\left(1+\frac{\exp(b_0/p)-1}{p}\right)
+ \le N\exp(O(\sqrt D\log D)),
+\]
+using \(\exp(b_0/p)\le\sqrt D\) and \(\sum_{p>D}p^{-2}\ll1/D\).
+
+The first condition therefore costs at most
+\(N\exp(-20C_0D+o(D))\). For the second, put
+\(\xi=\log D/(32C_0D)\) and sum \((N/m)^{1-\xi}\) over all
+integers supported on primes at most \(Y\). The bound is
+\[
+ N^{1-\xi}\prod_{p\le Y}(1-p^{\xi-1})^{-1}
+ \le N\exp(-31C_0D+o(D)),
+\]
+since \(\xi\log N\ge (1000/32)C_0D\) and the product has log
+\(O(Y^\xi\log\log Y)=O(\sqrt D\log D)\).
+The last condition costs \(O(N/Y)\). Together at most
+\(N e^{-15C_0D}\) integers are exceptional.
+
+Each prefix at each one specifies at most one \(P\) for fixed
+\(r,j\). The sum of \(\tau(m)^2\) up to \(N\) is at most
+\(N(1+\log N)^3\), by majorizing on prime powers by the ordered
+four-factor divisor function and summing over three factors.
+Cauchy--Schwarz bounds the total cost by
+\(KN e^{-15C_0D/2}(1+\log N)^{3/2}=o(X/\log X)\)
+since \(N/X\le e^{6C_0 D}\).
+\end{proof}
+
+\section{An adaptive supply of primes}
+
+In a remaining collision put \(q=P^+(m)>Y\) and \(b=m/q\).
+Thus \(q\nmid b\). Each removed divisor of \(m\) has the form
+\(m/i\), with the removed denominators an initial segment of the
+increasing divisors of \(m\), starting with 1 if nonempty.
+Let \(a\) be their maximum, setting \(a=1\) if none were removed,
+and let \(w\) be the sum of their reciprocals. Fix a dyadic range
+\[
+ A\le a<2A=Q,\quad A=2^i,\ i\ge0,\qquad
+ z=D(A/D)^{3/5}.
+\]
+
+Let \(\vg\) consist of all primes \(p\) with
+\(\max(u,Q)<p\le D\) and \(p\not\equiv1\bmod d\), and write
+\(G(l)=\prod_{p\in\vg,\,p\mid l}p\) for nonzero integers \(l\).
+In particular no prime of \(\vg\) divides \(S\). We do not require
+them to divide \(B\).
+
+\begin{lemma}\label{force}
+We can fix \(\kappa>0\) so that, uniformly over all remaining collisions,
+\[
+ D^{2/5}\le z\le D,\qquad Q\le10^{-7}z,\qquad G(b)\ge e^z .
+\]
+\end{lemma}
+
+\begin{proof}
+The product
+\[
+ W(D)\prod_{\substack{p>D\\p\mid m}}(1-1/p)^{-1}
+ =\eu\log D+O(1)
+\]
+bounds \(\sigma(m)/m\) above by including the reciprocals of all
+divisors of \(m\). The error bound follows from Lemma~\ref{exc}.
+All integers through \(\min(a,\floor D)\) also occur in the product
+expansion. Their reciprocals are absent from \(T_j/m\), except for 1
+in the empty case. Indeed a denominator in this range either does not
+divide \(m\) or has already been removed. Hence \eqref{lower} and
+\(m<n\) give
+\[
+ \log\min(a,D)\le\eu(\log D-L)+\log K+O(1)
+ \le\log(\kappa D)+O(1).
+\]
+Choose an absolute \(C_1\) bounding the exponential of the final error.
+When \(C_1\kappa<1\) this gives \(a\le C_1\kappa D\) and
+\(Q/z\le2(C_1\kappa)^{2/5}\). This ensures the first two claims for
+sufficiently small \(\kappa\).
+
+
+Suppose now that \(\log G(b)<z\). Allow all prime factors through
+\(z\), and above \(z\) allow the prime factors of \(m\). The sum of
+the reciprocals of integers generated by these primes is at most
+\(\eu\log z+O(1)\). Indeed the primes beyond \(D\) still cost
+\(O(1/L)\) in reciprocal sum. In \((z,D]\) those congruent to
+\(1\bmod d\) also cost \(O(1/L)\). Every other prime in this
+interval dividing \(m\) divides \(G(b)\), since \(z>u\), \(z>Q\)
+and \(q>Y\). There are at most \(z/\log z\) of them, so they too
+cost \(O(1/L)\).
+
+Subtracting through \(A\) as before gives
+\(T_j/m\le \eu\log z-\log A+O(1)\). But the lower bound in
+\eqref{lower} exceeds this last estimate by at least
+\[
+  (3\eu/5-1)\log(D/A)-\log\kappa-O(1).
+\]
+Since \(\eu>5/3\), reducing \(\kappa\) once more gives a contradiction.
+All error bounds used to choose \(\kappa\) are independent of it.
+\end{proof}
+
+We use the following estimate with several fixed values of \(\eta>0\).
+Write \(\Pi=\prod_{p\in\vg}p\). Then
+\begin{equation}\label{harm}
+ \sum_{\substack{f\mid\Pi\\ f\ge e^{\eta z}}}\frac1f
+ \le e^{-\eta z/4}\prod_{p\le D}(1+p^{-3/4})
+ \le \exp(-\eta z/4+o(z)).
+\end{equation}
+The logarithm of the product is \(O(D^{1/4})=o(z)\).
+The same bound holds for the sum of \(1/l\) over \(1\le l\le N\)
+with \(G(l)\ge e^{\eta z}\). Summing over multiples of each \(f\)
+adds at most the factor \(1+\log N=e^{o(z)}\).
+
+\section{Counting the collisions}
+
+Fix a good \(j\), a range \(A\), and a possible \(w\). There are
+at most \(2^Q\) choices of \(w\) in the range. Let
+\[
+ E=\lcm(1,\ldots,Q),\qquad v=Ew,\qquad
+ 0\le v\le EH_Q\le\exp(2Q+o(z)).
+\]
+Here \(\log E\le 2Q+O(1)\) by the prime number theorem.
+If \(w>0\), then \(w\ge1/Q\). Since \(Q<q\), every removed
+denominator divides \(b\), so \(bw\) is integral.
+
+Let \(\mathcal C\) consist of the distinct pairs \((r,b)\) from
+remaining collisions with these data. Membership only requires that
+some \(P,q\) work. For a member put
+\[
+ \beta=\sigma(b)-bw,\quad
+ \Delta=\sigma(b)-(r+1)S,\quad
+ g=\gcd(\alpha,\beta),\quad h=\alpha/g .
+\]
+Expanding \(\sigma(m)-mw=T_j\) gives
+\begin{equation}\label{match}
+ \alpha P=\beta q+\Delta,\qquad
+ \beta/b=T_j/m-\sigma(b)/(bq)\gg L .
+\end{equation}
+The inequality follows from \eqref{lower} and
+\(\sigma(b)/b\le1+\log N\). Also
+\begin{equation}\label{g}
+ g\mid\Delta,\qquad g\mid bw-Jr,\qquad \gcd(g,r)=1 ,
+\end{equation}
+since \(\alpha+\Delta-\beta=bw-Jr\) and \(0<S<r\).
+For each pair the first equation of \eqref{match} fixes \(q\)
+modulo \(h\) and each \(q\) determines \(P\). As
+\(h\le\alpha<Y<q\le N/b\), there are at most
+\[
+ \frac{2N}{bh}\le \frac{8Xg}{b}
+\]
+possible \(P\).
+
+We bound \(\sum_{\mathcal C}g/b\), following the division of
+cases in Zhang~\cite[Section 5]{zhang}. The notation \(e^{o(z)}\)
+can absorb fixed powers of \(D\) and \(\log N\), as well as all
+three quantities in Lemma~\ref{typical}, uniformly in the range.
+Set \(M_0=e^{z/1000}\).
+
+\subsection{\texorpdfstring{Small cofactor \(b\le Z\)}{Small cofactor}}
+
+Fix \(b\). The number of possible \(g\) is \(e^{o(z)}\).
+Indeed \(g_0=\gcd(g,\delta)\) has at most \(\delta\) choices and
+\(g/g_0\) divides both \(\beta\) and \(\alpha/\delta\).
+The latter integer has at most \(u/\log 2\) distinct prime factors
+by Lemma~\ref{typical}. For the fixed
+\(\beta\le Z(1+\log Z)\), this allows at most
+\(\exp(O(u\log D))\) divisors, by choosing these primes and their
+exponents from \(O(D)\) options for each.
+
+For fixed \(g\), solubility of \(a_0r+S\equiv0\bmod g\)
+implies \(\gcd(a_0,g)\mid\delta\). Thus there are at most
+\(Z\delta/g+1\) possible \(r\). Multiplying by \(g/b\)
+gives at most \(Ze^{o(z)}/b\), since \(g\le\beta\).
+Lemma~\ref{force} and \eqref{harm} give a total at most
+\(Z\exp(-z/4+o(z))\).
+
+\subsection{\texorpdfstring{Large cofactor \(b>Z\), empty cut}{Large cofactor, empty cut}}
+
+If \(w=0\), \eqref{g} implies \(g\mid J\).
+Thus \(g\le\gcd(\alpha,J)=e^{o(z)}\). For each \(r\)
+we sum \(1/b\) as above, with the same bound on the total.
+
+\subsection{\texorpdfstring{Large cofactor, \(w>0\) and \(g\le b/M_0\)}{Large cofactor, positive cut and small gcd}}
+
+Fix \(r\) and \(g\mid\alpha\). By accumulating prime factors
+of \(G(b)\), choose \(f\mid G(b)\) with
+\[
+ e^{z/4000}\le f\le De^{z/4000}<M_0.
+\]
+We sum over all possible \(f\). The conditions
+\(f\mid b\) and \(vb\equiv EJr\bmod g\) restrict \(b\) to at most
+one class modulo
+\(\ell=\lcm(f,g/\gcd(g,v))\). In particular \(\ell\le fg\le b\).
+The reciprocal sum over this class with \(\ell\le b\le N\)
+is at most \((1+\log N)/\ell\). Since \(v>0\),
+\[
+ \frac{g}{\ell}
+ \le\frac{v\gcd(g,f)}{f}
+ \le \frac{\exp(2Q+o(z))}{f}
+\]
+by Lemma~\ref{typical}. Summing first over \(f\) by \eqref{harm},
+then over the divisors of \(\alpha\) and the choices of \(r\), gives
+\[
+ Z\exp(-z/16000+2Q+o(z)).
+\]
+
+\subsection{\texorpdfstring{Large cofactor, \(w>0\) and \(g>b/M_0\)}{undefined}}
+
+Put \(k=(bw-Jr)/g\in\mathbb Z\). We have
+\begin{align}
+ hwb&=(hJ+k a_0)r+kS,\qquad h\mid a_0r+S,\label{offset}\\
+ h&\le3SM_0\le e^{2C_0D},\nonumber\\
+ 0<k+\lambda h&=(bw+\lambda S)/g\le W_0=e^{z/900}.\label{band}
+\end{align}
+Here \(S<b\) and \(w\le H_Q\). For each \(h,k,r\)
+there is at most one \(b\), and \(g/b\le1+\log N\).
+
+First assume \(k\ne0\) and \(G(k)\ge e^{z/2}\).
+Then \(k=-s<0\), since a positive \(k\) is at most \(W_0\).
+Now \(s<\lambda h<N\). For each \(s\) there are \(O(W_0)\)
+possible \(h\) by \eqref{band}. Each gives at most
+\(Z\delta/h+1\ll Z\delta/s\) choices for \(r\). Summing over
+\(s\) by \eqref{harm} bounds the contribution by
+\(Z\exp(-z/8+z/900+o(z))\).
+
+Next let \(k\ne0\) and \(G(k)<e^{z/2}\).
+The primes of \(G(b)\) dividing neither \(k\) nor \(h\)
+have product at least \(\exp(z/2-o(z))\) by Lemmas~\ref{typical}
+and~\ref{force}. From these choose a product \(f\) with
+\[
+ e^{z/8}\le f\le De^{z/8}.
+\]
+Each prime \(p\mid f\) is greater than \(Q\), hence divides
+\(bw\) since \(p\mid b\) and \(p\nmid E\). Also \(p\nmid hkS\).
+Equation~\eqref{offset} gives
+\[
+ (hJ+k a_0)r\equiv-kS\pmod f .
+\]
+The right hand side is a unit. Thus a solution fixes \(r\) modulo
+\(f\), even if none of these primes divides \(J\). Combining with
+the class modulo \(h/\gcd(h,a_0)\) by the Chinese remainder theorem
+gives at most \(Z\delta/(hf)+1\le 2Z\delta/(hf)\) choices for \(r\),
+since \(hf<Z\). For fixed \(h\) there are \(O(W_0)\) possible \(k\).
+By \eqref{harm}, summing over \(f,k,h\) in that order gives
+\(Z\exp(-z/32+z/900+o(z))\), since \(\sum_h1/h=O(D)\).
+
+\section{Elimination of the diagonal}
+
+We still have \(b>Z,\ w>0,\ g>b/M_0\). Suppose \(k=0\).
+Then \(bv=EJr\). Since \(0<v<r\), we have \(b=B'r\), with
+\[
+ B'v=EJ,\qquad B'w=J,\qquad B'\le JQ<r.
+\]
+Write \(\Delta'=\sigma(B')-S\). Multiplicativity gives
+\(\Delta=(r+1)\Delta'\). From \(g\mid\Delta,\alpha\) and
+\(\alpha=S(r+1)-Jr\), we get \(g\mid J\Delta'\), since \(g\)
+is coprime to \(r\). But
+\[
+ |J\Delta'|\le e^{3C_0D}<Z/M_0<g
+\]
+by \(J\le S\), \(B'\le JQ\) and \(\sigma(B')\le B'(1+\log B')\).
+Thus \(\sigma(B')=S\). This forces \(\beta=\alpha\) and \(q=P\)
+by \eqref{match}. Hence \(m<n\) gives \(B'<B\).
+
+\paragraph{The support of \(B'\).}
+We claim that every prime \(p\mid B'\) with \(p\nmid B\)
+exceeds \(y^3\). Such a prime is greater than \(u\). Its exponent
+\(a'\) in \(B'\) is even since \(S\) is odd. Also
+\begin{equation}\label{value}
+ a'\le v_p(E)+v_p(U_j)
+\end{equation}
+by \(B'v=EJ\) and \(p\nmid B\). We distinguish the possibilities.
+\begin{itemize}
+\item For a discarded prime in \(\BB\) or for \(y<p\le D\),
+we have \(v_p(E)\le1\) since \(Q<D\) and \((3K/5)^2>D\).
+By \eqref{goodone} this gives \(a'<2\).
+
+\item For \(D<p\le y^3\), \(v_p(E)=0\), so \eqref{goodtwo}
+gives \(a'<2\).
+\item For \(u<p\le y\) excluded by the progression,
+\(p\equiv1\bmod d\). All prime factors of \(\sigma(p^{a'})\)
+are \(d\) or congruent to \(1\bmod d\), since this integer divides
+\(S\). Thus \(a'+1\equiv\sigma(p^{a'})\equiv0\) or
+\(1\bmod d\), giving \(a'\ge d-1\).
+But \(Q<D<u^{11}\) gives \(v_p(E)\le10\).
+Together with \eqref{goodtwo} this contradicts \eqref{value}.
+\end{itemize}
+This proves the claim. Any new prime divides \(J\), hence there
+are \(O(D/L)\) such primes, with reciprocal sum \(O(y^{-2})\).
+
+\paragraph{Recovering the cut.}
+The Euler product on the support of \(BB'\) is consequently
+\[
+ W_{BB'}=W_B(1+O(y^{-2}))=R+O(L/y^2)
+\]
+by \eqref{base}. Both \(\sigma(B')/B'=S/B'>R\) and \(R\)
+lie below this product. If any \(i\le K\) divided \(B\) but not
+\(B'\), its reciprocal would contribute at least \(1/K\) to
+\(W_{BB'}-\sigma(B')/B'\), which is \(o(1/K)\).
+Conversely all divisors of \(B'\) through \(K\) divide \(B\),
+by the support claim and the exponents in \(B\). Thus the two
+lists of denominators agree through \(K\).
+
+As \(r,q>K\), the same holds for \(n,m\). Yet \(B'w=BU_j\)
+implies
+\[
+ 0<w-U_j=(B/B'-1)U_j
+   =(\sigma(B')/B'-R)\,U_j/R=o(1/K).
+\]
+Since \(j+1\mid B\), the first additional denominator would be
+\(j+1\le K\), a contradiction. This excludes the diagonal.
+
+\section{Proof of Theorem~\ref{main}}
+
+For one fixed \(j,A\) we sum the preceding estimates for
+\(\sum_{\mathcal C}g/b\) over the at most \(2^Q\) possible \(w\).
+The result is at most
+\[
+ Z\exp(-z/16000+3Q+o(z))\le Z\exp(-z/20000)
+\]
+by Lemma~\ref{force}. Thus the number of pairs \((r,P)\)
+suffering any remaining collision is at most
+\[
+ O\left(K\log D\cdot XZ\exp(-D^{2/5}/20000)\right)
+ =o\left(\frac{XZ}{\log X\log Z}\right).
+\]
+Here the dyadic ranges number \(O(\log D)\), and a pair
+\((r,b)\) costs at most \(8Xg/b\) possible \(P\).
+Lemmas~\ref{typical} and~\ref{exc} have discarded only a vanishing
+fraction of the prime pairs. By the prime number theorem we therefore
+have \(\gg XZ/(\log X\log Z)\) pairs with no collisions.
+They give distinct integers by unique factorization and the disjoint
+prime ranges, each with \(a(n)\gg K\).
+
+Finally take
+\[
+ y=\left\lfloor \frac1{50C_0}\sqrt{\frac{\log t}{\log\log t}}\right\rfloor,
+ \qquad X=\frac{t}{4BZ}.
+\]
+Then \(\log X\sim\log t\) and \(\log D\sim L\sim(\log\log t)/2\),
+so the ratio in \eqref{sizes} tends to \(5000\).
+Since \(D\asymp\sqrt{\log t\log\log t}\) and
+\(K\asymp D/L^{\eu}\), we get \(K\asymp\sqrt{\log t}\,(\log\log t)^{1/2-\eu}\)
+and \(XZ/(\log X\log Z)\ge t\exp(-O(D))\), as required.
+\hfill\(\square\)
+
+\section*{Proof and verification scope}
+
+The proof of Theorem~\ref{main} is the argument above.
+The \href{\repo}{GitHub repository} contains this article, its
+source, finite examples, Lean code and the verification scripts.
+The Lean proofs cover the counting argument for the exceptional
+frequencies in Lemma~\ref{select} and arithmetic implications used
+to exclude new prime factors in the diagonal case. The hypotheses
+on the factorizations, the analytic estimates and the assembly of
+the argument are proved in the text. The examples check actual prefix
+lists, collision identities and congruences. They cannot establish
+the asymptotic estimates.
+
+Javi Lopez directed this work and used OpenAI Codex (GPT-6)
+extensively for research, proof development, review, programming
+and writing. Claude independently reviewed the preliminary arguments.
+The two-prime method and the organization of the
+collision estimates are adapted from Wen Zhang~\cite{zhang}
+under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The choice of the base, the selection argument, the adaptive ranges,
+the additional congruence and the diagonal argument are changed here.
+
+\begin{thebibliography}{5}
+\bibitem{eg}
+P.~Erd\H{o}s and R.~L. Graham,
+\emph{Old and New Problems and Results in Combinatorial Number Theory},
+Monographies de L'Enseignement Math\'ematique 28 (1980), p.~93.
+See also \href{https://www.erdosproblems.com/468}{Erd\H{o}s Problems 468}.
+
+\bibitem{mertens}
+F.~Mertens, Ein Beitrag zur analytischen Zahlentheorie,
+\emph{J. Reine Angew. Math.} \textbf{78} (1874), 46--62.
+
+\bibitem{mv}
+H.~L. Montgomery and R.~C. Vaughan,
+\href{https://personal.science.psu.edu/rcv4/personal/Publications/large_sieve.pdf}{The large sieve},
+\emph{Mathematika} \textbf{20} (1973), 119--134.
+
+\bibitem{vin}
+vinnor,
+\href{https://github.com/vinnor/proof-ledger/blob/2ce9a777560770abb74c73554f08da35e1287649/erdos/erdos-468/paper.tex}{On partial sums of divisors},
+December 2026, revision \texttt{2ce9a77}.
+
+\bibitem{zhang}
+W.~Zhang,
+\href{https://hexagonmath.org/pdf/2612.01571v2}{New divisor prefix sums in every dyadic interval},
+Hexagon 2612.01571v2 (2026).
+\end{thebibliography}
+\end{document}
